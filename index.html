@@ -38,8 +38,9 @@ button{flex:none;border:0;font:inherit;-webkit-tap-highlight-color:transparent}
   background:linear-gradient(#ff8c1a,#ff8c1a) padding-box,linear-gradient(170deg,#ffd09a,#ffa851 30%,#d06400 70%,#9c4600) border-box;
   box-shadow:0 0 0 7px #0a0b0c,0 0 0 8.5px #44474e}
 #start:active{padding-top:3px;background:linear-gradient(#e87a0c,#e87a0c) padding-box,linear-gradient(170deg,#803a00,#b35300 35%,#f59331 75%,#ffb35c) border-box}
-#info{flex:none;display:flex;gap:10px;margin-top:10px}
-#info div{flex:1;padding:10px 4px;border-radius:20px;text-align:center;color:#aeb3bb;font-size:14px;line-height:1.35}
+#info{flex:none;display:flex;padding:14px 6px 0}
+#info div{flex:1;text-align:center;color:#aeb3bb;font-size:14px;line-height:1.35}
+#info div+div{border-left:1px solid #2a2c31}
 #info b{display:block;color:#fff;font-size:18px}
 [hidden]{display:none!important}
 </style>
@@ -73,9 +74,9 @@ button{flex:none;border:0;font:inherit;-webkit-tap-highlight-color:transparent}
   <span><b>선수 맞춤</b><span id="calMsg"></span></span>
 </button>
 <div id="info" hidden>
-  <div class="card">GPS<b id="gps"></b></div>
-  <div class="card">나침반<b id="compass"></b></div>
-  <div class="card">선수 맞춤<b id="offset"></b></div>
+  <div>GPS<b id="gps"></b></div>
+  <div>나침반<b id="compass"></b></div>
+  <div>선수 맞춤<b id="offset"></b></div>
 </div>
 <script type="module" src="app.js"></script>
 </body>
