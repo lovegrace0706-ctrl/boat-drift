@@ -1,6 +1,7 @@
 // 저장해 둔 화면을 먼저 보여 주고, 인터넷이 되면 새 버전을 받아 다음에 열 때 쓴다.
 const CACHE = 'boat-drift';
-const FILES = ['./', 'app.js', 'drift.js', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
+const FONTS = ['Regular', 'Medium', 'Bold', 'ExtraBold'].map(w => `fonts/Pretendard-${w}.subset.woff2`);
+const FILES = ['./', 'app.js', 'drift.js', 'boat.webp', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png', ...FONTS];
 
 async function refresh() {
   const got = await Promise.all(FILES.map(f => fetch(f, { cache: 'no-cache' })));

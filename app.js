@@ -46,33 +46,34 @@ function view() {
     case 'unclear': return { main: '판단 어려움', sub: r.elapsed < 120
       ? `너무 느립니다. 약한 흐름인지 ${Math.ceil(120 - r.elapsed)}초 더 봅니다` : '너무 느리거나 방향이 일정하지 않습니다' };
   }
-  const deg = compassNow(), speed = `${r.speed.toFixed(1)}노트`;
-  if (deg === null) return { main: speed, sub: compassError || '나침반 값이 없어 방향을 표시할 수 없습니다' };
+  const deg = compassNow(), speed = r.speed.toFixed(1);
+  if (deg === null) return { main: '', speed, sub: compassError || '나침반 값이 없어 방향을 표시할 수 없습니다' };
   const angle = norm360(r.bearing - deg - offset);
   const kind = r.state === 'weak' ? 'weak' : r.provisional ? 'provisional' : '';
-  return { main: `${sideName(angle)}, ${speed}`, angle, kind,
+  return { main: sideName(angle), speed, angle, kind,
     sub: { weak: '약한 흐름 (최근 2~3분)', provisional: '임시 결과입니다. 계속 고치는 중', '': '최근 1분 기준' }[kind] };
 }
 
 function render() {
   const v = view();
   $('main').textContent = v.main;
+  $('main').hidden = !v.main;
+  $('speed').hidden = !v.speed;
+  if (v.speed) $('speed').innerHTML = `${v.speed}<small>노트</small>`;
   $('sub').textContent = v.sub;
   $('arrow').toggleAttribute('hidden', v.angle === undefined);
   if (v.angle !== undefined) {
     $('arrow').setAttribute('class', v.kind);
     $('arrow').setAttribute('transform', `rotate(${v.angle} 180 180)`);
   }
-  $('info').textContent = [
-    lastFix ? `GPS ±${Math.round(lastFix.accuracy)} m, ${Math.round((Date.now() - lastFix.at) / 1000)}초 전` : 'GPS 없음',
-    compassNow() !== null ? `나침반 ±${Math.round(compassAccuracy)}°` : '나침반 없음',
-    calibrated ? `선수 맞춤 ${offset > 0 ? '+' : ''}${Math.round(offset)}°` : '선수 맞춤 안 함',
-  ].join(' · ');
+  $('gps').textContent = lastFix ? `±${Math.round(lastFix.accuracy)} m` : '없음';
+  $('compass').textContent = compassNow() !== null ? `±${Math.round(compassAccuracy)}°` : '없음';
+  $('offset').textContent = calibrated ? `${offset > 0 ? '+' : ''}${Math.round(offset)}°` : '안 함';
 }
 
 $('start').onclick = async () => {
   $('start').hidden = true;
-  for (const id of ['calBtn', 'calMsg', 'info']) $(id).hidden = false;
+  for (const id of ['calBtn', 'info']) $(id).hidden = false;
   $('calMsg').textContent = '5노트 이상으로 10초 똑바로 달린 뒤 누르세요';
   // 나침반 권한은 버튼을 누른 순간에만 요청할 수 있어 가장 먼저 부른다.
   try {

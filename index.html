@@ -5,43 +5,83 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="배 흐름">
-<meta name="theme-color" content="#06202e">
+<meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>배 흐름</title>
 <style>
+@font-face{font-family:Pretendard;font-weight:400;src:url(fonts/Pretendard-Regular.subset.woff2) format('woff2')}
+@font-face{font-family:Pretendard;font-weight:500;src:url(fonts/Pretendard-Medium.subset.woff2) format('woff2')}
+@font-face{font-family:Pretendard;font-weight:700;src:url(fonts/Pretendard-Bold.subset.woff2) format('woff2')}
+@font-face{font-family:Pretendard;font-weight:800;src:url(fonts/Pretendard-ExtraBold.subset.woff2) format('woff2')}
 *{box-sizing:border-box}
-body{margin:0;min-height:100dvh;display:flex;flex-direction:column;align-items:center;gap:10px;
-  padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 14px);
-  background:#06202e;color:#fff;font:17px/1.4 -apple-system,sans-serif;text-align:center}
-#main{font-size:min(10.5vw,56px);font-weight:800;line-height:1.2;white-space:nowrap}
-#sub{min-height:48px;color:#cfe0e8}
-svg{width:100%;flex:1;min-height:0;max-height:62dvh}
-svg text{fill:#a9c6d4;font-size:20px;font-weight:700;text-anchor:middle;dominant-baseline:middle}
-#arrow{fill:#ffd23f;stroke:#ffd23f}
-#arrow.provisional line{stroke-dasharray:16 10}
-#arrow.weak line{stroke-width:8}
-button{width:100%;max-width:480px;padding:16px;border:0;border-radius:12px;font-size:20px;font-weight:700;background:#ffd23f;color:#06202e}
-#calBtn{background:#1c4a61;color:#fff}
-#calMsg,#info{color:#a9c6d4;font-size:15px}
+body{margin:0;height:100dvh;min-height:540px;display:flex;flex-direction:column;
+  padding:env(safe-area-inset-top) 16px max(env(safe-area-inset-bottom),12px);
+  background:#000;color:#fff;font-family:Pretendard,-apple-system,sans-serif;word-break:keep-all}
+#top{display:flex;justify-content:center;align-items:flex-end;gap:min(5.6vw,22px);height:74px;white-space:nowrap;
+  font-size:min(13.3vw,52px);font-weight:800;line-height:1;letter-spacing:-2px}
+#speed{color:#ff8c1a;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+#speed small{margin-left:4px;font-size:.4em;font-weight:700;letter-spacing:0}
+#sub{margin-top:12px;color:#c3c7ce;font-size:min(4.6vw,18px);font-weight:500;text-align:center}
+#dial{width:100%;flex:1 1 0;min-height:0;max-height:calc(100vw - 32px);margin:clamp(8px,4.5dvh,38px) 0 auto;overflow:visible}
+#dial text{fill:#fff;font-size:18px;font-weight:700;text-anchor:middle;dominant-baseline:central}
+#arrow{fill:none;stroke:#ff8c1a;stroke-width:10;stroke-linecap:round}
+#arrow .head{fill:#ff8c1a;stroke:#000;stroke-width:5;stroke-linejoin:round;paint-order:stroke}
+#arrow.provisional .arc{stroke-dasharray:14 20}
+#arrow.provisional .head{fill:#0c0d0f;stroke:#ff8c1a}
+#arrow.weak .arc{stroke-width:4}
+#arrow.weak .head{transform:translate(180px,103px) scale(.7) translate(-180px,-103px)}
+button{flex:none;border:0;font:inherit;-webkit-tap-highlight-color:transparent}
+.card{border-radius:26px;background:linear-gradient(160deg,#1d1f23,#0e0f11 70%);box-shadow:inset 1px 1px 0 #34373d,inset -1px -1px 0 #050506}
+#calBtn{display:flex;align-items:center;gap:14px;min-height:80px;margin-top:14px;padding:10px 14px;color:#fff;text-align:left}
+#calBtn:active{background:#0e0f11}
+#calBtn i{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(150deg,#2b2e33,#121316);box-shadow:3px 4px 8px #000,inset 1px 1px 0 #44474e}
+#calBtn b{display:block;font-size:20px}
+#calMsg{color:#c3c7ce;font-size:15px;letter-spacing:-.4px}
+#start{height:72px;margin:22px 8px 8px;border:3px solid transparent;border-radius:24px;color:#000;font-size:26px;font-weight:800;
+  background:linear-gradient(#ff8c1a,#ff8c1a) padding-box,linear-gradient(170deg,#ffd09a,#ffa851 30%,#d06400 70%,#9c4600) border-box;
+  box-shadow:0 0 0 7px #0a0b0c,0 0 0 8.5px #44474e}
+#start:active{padding-top:3px;background:linear-gradient(#e87a0c,#e87a0c) padding-box,linear-gradient(170deg,#803a00,#b35300 35%,#f59331 75%,#ffb35c) border-box}
+#info{flex:none;display:flex;padding:14px 6px 0}
+#info div{flex:1;text-align:center;color:#aeb3bb;font-size:14px}
+#info div+div{border-left:1px solid #2a2c31}
+#info b{display:block;margin-top:1px;color:#fff;font-size:18px}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
-<div id="main">배 흐름</div>
-<div id="sub">휴대폰을 눕혀 위쪽이 선수를 향하게 고정한 뒤 시작을 눌러 주세요.</div>
-<svg viewBox="0 0 360 360" role="img" aria-label="배와 흐르는 방향">
-  <path d="M180 62 Q236 120 228 288 Q180 300 132 288 Q124 120 180 62Z" fill="#12394c" stroke="#e8f1f5" stroke-width="4"/>
-  <text x="180" y="16">선수</text><text x="334" y="180">우현</text><text x="180" y="346">선미</text><text x="26" y="180">좌현</text>
+<div id="top"><span id="main">배 흐름</span><span id="speed" hidden></span></div>
+<div id="sub">휴대폰 위쪽이 선수를 향하게 고정해 주세요</div>
+<svg id="dial" viewBox="0 0 360 360" role="img" aria-label="배와 흐르는 방향">
+  <defs>
+    <linearGradient id="rim" x2="1" y2="1"><stop stop-color="#6a6e76"/><stop offset=".45" stop-color="#25272b"/><stop offset="1" stop-color="#08090a"/></linearGradient>
+    <linearGradient id="well" x2="1" y2="1"><stop stop-color="#050506"/><stop offset="1" stop-color="#1b1d20"/></linearGradient>
+    <radialGradient id="face" cx=".38" cy=".3" r=".85"><stop stop-color="#2a2d32"/><stop offset="1" stop-color="#0c0d0f"/></radialGradient>
+    <filter id="glow" filterUnits="userSpaceOnUse" x="-40" y="-40" width="440" height="440"><feGaussianBlur stdDeviation="7"/></filter>
+    <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="4" dy="7" stdDeviation="6" flood-opacity=".8"/></filter>
+  </defs>
+  <circle cx="180" cy="180" r="179" fill="url(#rim)"/><circle cx="180" cy="180" r="176" fill="url(#well)"/>
+  <circle cx="180" cy="180" r="163" fill="url(#rim)"/><circle cx="180" cy="180" r="161" fill="url(#face)"/>
+  <path stroke="#4a4e56" stroke-width="1.4" d="M212.9 25.5L211.0 34.3M228.8 29.7L226.0 38.3M244.3 35.7L240.6 43.9M272.9 52.2L267.6 59.5M285.7 62.6L279.7 69.3M297.4 74.3L290.7 80.3M307.8 87.1L300.5 92.4M324.3 115.7L316.1 119.4M330.3 131.2L321.7 134.0M334.5 147.1L325.7 149.0M334.5 212.9L325.7 211.0M330.3 228.8L321.7 226.0M324.3 244.3L316.1 240.6M307.8 272.9L300.5 267.6M297.4 285.7L290.7 279.7M285.7 297.4L279.7 290.7M272.9 307.8L267.6 300.5M244.3 324.3L240.6 316.1M228.8 330.3L226.0 321.7M212.9 334.5L211.0 325.7M147.1 334.5L149.0 325.7M131.2 330.3L134.0 321.7M115.7 324.3L119.4 316.1M87.1 307.8L92.4 300.5M74.3 297.4L80.3 290.7M62.6 285.7L69.3 279.7M52.2 272.9L59.5 267.6M35.7 244.3L43.9 240.6M29.7 228.8L38.3 226.0M25.5 212.9L34.3 211.0M25.5 147.1L34.3 149.0M29.7 131.2L38.3 134.0M35.7 115.7L43.9 119.4M52.2 87.1L59.5 92.4M62.6 74.3L69.3 80.3M74.3 62.6L80.3 69.3M87.1 52.2L92.4 59.5M115.7 35.7L119.4 43.9M131.2 29.7L134.0 38.3M147.1 25.5L149.0 34.3"/>
+  <path stroke="#8d929b" stroke-width="2.4" d="M259.0 43.2L252.0 55.3M316.8 101.0L304.7 108.0M316.8 259.0L304.7 252.0M259.0 316.8L252.0 304.7M101.0 316.8L108.0 304.7M43.2 259.0L55.3 252.0M43.2 101.0L55.3 108.0M101.0 43.2L108.0 55.3"/>
+  <text x="180" y="30">선수</text><text x="321" y="180">우현</text><text x="180" y="330">선미</text><text x="39" y="180">좌현</text>
+  <image href="boat.webp" x="140" y="74" width="80" height="212" filter="url(#shadow)"/>
   <g id="arrow" hidden>
-    <line x1="180" y1="180" x2="180" y2="84" stroke-width="18"/>
-    <path d="M180 38 L208 88 L152 88Z" stroke="none"/>
+    <path class="arc" d="M114.9 22.9A170 170 0 0 1 245.1 22.9" filter="url(#glow)" opacity=".7"/>
+    <path class="arc" d="M114.9 22.9A170 170 0 0 1 245.1 22.9"/>
+    <path class="head" d="M180 57L217 115H194V150H166V115H143Z"/>
   </g>
 </svg>
 <button id="start">시작</button>
-<button id="calBtn" hidden>선수 맞춤</button>
-<div id="calMsg" hidden></div>
-<div id="info" hidden></div>
+<button id="calBtn" class="card" hidden>
+  <i><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#ff8c1a" stroke-width="2.4" stroke-linejoin="round"><circle cx="14" cy="14" r="11"/><path d="M14 7L18.5 19L14 16.5L9.5 19Z" fill="#ff8c1a"/></svg></i>
+  <span><b>선수 맞춤</b><span id="calMsg"></span></span>
+</button>
+<div id="info" hidden>
+  <div>GPS<b id="gps"></b></div>
+  <div>나침반<b id="compass"></b></div>
+  <div>선수 맞춤<b id="offset"></b></div>
+</div>
 <script type="module" src="app.js"></script>
 </body>
 </html>
