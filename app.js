@@ -8,6 +8,7 @@ let headings = [];           // 위치를 받을 때마다 기록한 나침반 �
 let lastFix = null;          // { at, accuracy }
 let locationError = '', compassError = '';
 let watchId = null;
+let startedAt = 0;
 let offset = Number(localStorage.getItem('offset') ?? 0);
 let calibrated = localStorage.getItem('offset') !== null;
 
@@ -54,7 +55,14 @@ function view() {
     sub: { weak: '약한 흐름 (최근 2~3분)', provisional: '임시 결과입니다. 계속 고치는 중', '': '최근 1분 기준' }[kind] };
 }
 
+// 번인을 줄이려고 화면 전체를 1분마다 6px 반지름의 원을 따라 조금씩 옮긴다.
+function shift() {
+  const a = Math.floor((Date.now() - startedAt) / 60000) * Math.PI / 4;
+  document.body.style.setProperty('--shift', `${(6 * Math.sin(a)).toFixed(1)}px ${(6 * Math.cos(a) - 6).toFixed(1)}px`);
+}
+
 function render() {
+  shift();
   const v = view();
   $('main').textContent = v.main;
   $('main').hidden = !v.main;
@@ -73,7 +81,8 @@ function render() {
 
 $('start').onclick = async () => {
   $('start').hidden = true;
-  for (const id of ['calBtn', 'info']) $(id).hidden = false;
+  startedAt = Date.now();
+  for (const id of ['tools', 'info']) $(id).hidden = false;
   $('calMsg').textContent = '5노트 이상으로 10초 똑바로 달린 뒤 누르세요';
   // 나침반 권한은 버튼을 누른 순간에만 요청할 수 있어 가장 먼저 부른다.
   try {
@@ -100,6 +109,10 @@ $('calBtn').onclick = () => {
   $('calMsg').textContent = '선수 방향을 맞췄습니다';
   render();
 };
+
+// 검은 화면은 화면을 덮기만 하므로 측정은 계속된다.
+$('blackBtn').onclick = () => { $('black').hidden = false; };
+$('black').onclick = () => { $('black').hidden = true; };
 
 // 화면이 꺼졌다 켜지면 위치 받기와 화면 켜짐 유지를 다시 건다.
 document.addEventListener('visibilitychange', () => {

@@ -29,7 +29,7 @@ body{margin:0;height:100dvh;min-height:540px;display:flex;flex-direction:column;
 #arrow.weak .head{transform:translate(180px,103px) scale(.7) translate(-180px,-103px)}
 button{flex:none;border:0;font:inherit;-webkit-tap-highlight-color:transparent}
 .card{border-radius:26px;background:linear-gradient(160deg,#1d1f23,#0e0f11 70%);box-shadow:inset 1px 1px 0 #34373d,inset -1px -1px 0 #050506}
-#calBtn{display:flex;align-items:center;gap:12px;min-height:80px;margin-top:14px;padding:10px 12px;color:#fff;text-align:left}
+#calBtn{flex:1;display:flex;align-items:center;gap:12px;min-height:80px;padding:10px 12px;color:#fff;text-align:left}
 #calBtn:active{background:#0e0f11}
 #calBtn i{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(150deg,#2b2e33,#121316);box-shadow:3px 4px 8px #000,inset 1px 1px 0 #44474e}
 #calBtn b{display:block;font-size:20px}
@@ -42,6 +42,14 @@ button{flex:none;border:0;font:inherit;-webkit-tap-highlight-color:transparent}
 #info div{flex:1;text-align:center;color:#aeb3bb;font-size:14px;line-height:1.35}
 #info div+div{border-left:1px solid #2a2c31}
 #info b{display:block;color:#fff;font-size:18px}
+#tools{flex:none;display:flex;gap:10px;margin-top:14px}
+#blackBtn{width:80px;color:#fff;font-size:13px;font-weight:700}
+#blackBtn:active{background:#0e0f11}
+#blackBtn svg{display:block;margin:0 auto 5px}
+#black{position:fixed;inset:0;background:#000;color:#aeb3bb;display:grid;place-items:center;font-size:18px}
+#black span{animation:fade 3s forwards}
+@keyframes fade{60%{opacity:1}to{opacity:0}}
+#top,#sub,#dial,#tools,#info{translate:var(--shift,0)}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -69,15 +77,19 @@ button{flex:none;border:0;font:inherit;-webkit-tap-highlight-color:transparent}
   </g>
 </svg>
 <button id="start">시작</button>
-<button id="calBtn" class="card" hidden>
+<div id="tools" hidden>
+<button id="calBtn" class="card">
   <i><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#ff8c1a" stroke-width="2.4" stroke-linejoin="round"><circle cx="14" cy="14" r="11"/><path d="M14 7L18.5 19L14 16.5L9.5 19Z" fill="#ff8c1a"/></svg></i>
   <span><b>선수 맞춤</b><span id="calMsg"></span></span>
 </button>
+<button id="blackBtn" class="card"><svg width="26" height="26" viewBox="0 0 28 28" fill="#ff8c1a"><path d="M23 17.5A10.5 10.5 0 0 1 10.5 5 10.5 10.5 0 1 0 23 17.5Z"/></svg>검은 화면</button>
+</div>
 <div id="info" hidden>
   <div>GPS<b id="gps"></b></div>
   <div>나침반<b id="compass"></b></div>
   <div>선수 맞춤<b id="offset"></b></div>
 </div>
+<div id="black" hidden><span>톡 치면 돌아옵니다</span></div>
 <script type="module" src="app.js"></script>
 </body>
 </html>
