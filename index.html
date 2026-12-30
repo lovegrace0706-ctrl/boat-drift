@@ -5,65 +5,43 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="배 흐름">
+<meta name="theme-color" content="#06202e">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>배 흐름</title>
 <style>
-body{margin:0;padding:max(20px,env(safe-area-inset-top)) 20px 20px;background:#06202e;color:#fff;font:18px/1.5 -apple-system,sans-serif}
-h1{font-size:24px}
-button{width:100%;padding:18px;border:0;border-radius:12px;background:#ffd23f;color:#06202e;font-size:22px;font-weight:700}
-dt{margin-top:14px;color:#a9c6d4}
-dd{margin:0;font-size:24px;font-weight:700;overflow-wrap:anywhere}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;display:flex;flex-direction:column;align-items:center;gap:10px;
+  padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 14px);
+  background:#06202e;color:#fff;font:17px/1.4 -apple-system,sans-serif;text-align:center}
+#main{font-size:min(10.5vw,56px);font-weight:800;line-height:1.2;white-space:nowrap}
+#sub{min-height:48px;color:#cfe0e8}
+svg{width:100%;flex:1;min-height:0;max-height:62dvh}
+svg text{fill:#a9c6d4;font-size:20px;font-weight:700;text-anchor:middle;dominant-baseline:middle}
+#arrow{fill:#ffd23f;stroke:#ffd23f}
+#arrow.provisional line{stroke-dasharray:16 10}
+#arrow.weak line{stroke-width:8}
+button{width:100%;max-width:480px;padding:16px;border:0;border-radius:12px;font-size:20px;font-weight:700;background:#ffd23f;color:#06202e}
+#calBtn{background:#1c4a61;color:#fff}
+#calMsg,#info{color:#a9c6d4;font-size:15px}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
-<h1>위치·나침반 시험</h1>
+<div id="main">배 흐름</div>
+<div id="sub">휴대폰을 눕혀 위쪽이 선수를 향하게 고정한 뒤 시작을 눌러 주세요.</div>
+<svg viewBox="0 0 360 360" role="img" aria-label="배와 흐르는 방향">
+  <path d="M180 62 Q236 120 228 288 Q180 300 132 288 Q124 120 180 62Z" fill="#12394c" stroke="#e8f1f5" stroke-width="4"/>
+  <text x="180" y="16">선수</text><text x="334" y="180">우현</text><text x="180" y="346">선미</text><text x="26" y="180">좌현</text>
+  <g id="arrow" hidden>
+    <line x1="180" y1="180" x2="180" y2="84" stroke-width="18"/>
+    <path d="M180 38 L208 88 L152 88Z" stroke="none"/>
+  </g>
+</svg>
 <button id="start">시작</button>
-<dl>
-<dt>연 방법</dt><dd id="mode"></dd>
-<dt>위치</dt><dd id="pos">시작을 눌러 주세요</dd>
-<dt>위치 오차</dt><dd id="acc">-</dd>
-<dt>위치를 받은 횟수</dt><dd id="cnt">0</dd>
-<dt>나침반</dt><dd id="head">시작을 눌러 주세요</dd>
-<dt>화면 켜짐 유지</dt><dd id="wake">-</dd>
-</dl>
-<script>
-const $ = id => document.getElementById(id);
-$('mode').textContent = navigator.standalone || matchMedia('(display-mode: standalone)').matches
-  ? '홈 화면 앱' : '브라우저 (홈 화면에 추가해서 다시 열어 주세요)';
-
-async function keepAwake() {
-  if (!navigator.wakeLock) { $('wake').textContent = '지원 안 함'; return; }
-  try { await navigator.wakeLock.request('screen'); $('wake').textContent = '작동'; }
-  catch (e) { $('wake').textContent = '실패: ' + e.message; }
-}
-
-$('start').onclick = async () => {
-  $('start').disabled = true;
-  $('start').textContent = '측정 중';
-  // 나침반 권한은 버튼을 누른 순간에만 요청할 수 있어 가장 먼저 부른다.
-  try {
-    const ok = typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission
-      ? await DeviceOrientationEvent.requestPermission() : 'granted';
-    $('head').textContent = ok === 'granted' ? '기다리는 중' : '거부됨';
-  } catch (e) { $('head').textContent = '실패: ' + e.message; }
-  addEventListener('deviceorientation', e => {
-    if (e.webkitCompassHeading == null) return;
-    $('head').textContent = Math.round(e.webkitCompassHeading) + '° (오차 ±' + Math.round(e.webkitCompassAccuracy) + '°)';
-  });
-  let n = 0;
-  $('pos').textContent = '기다리는 중';
-  navigator.geolocation.watchPosition(p => {
-    $('pos').textContent = p.coords.latitude.toFixed(5) + ', ' + p.coords.longitude.toFixed(5);
-    $('acc').textContent = '±' + Math.round(p.coords.accuracy) + ' m';
-    $('cnt').textContent = ++n;
-  }, e => { $('pos').textContent = (e.code === 1 ? '거부됨: ' : '실패: ') + e.message; },
-  { enableHighAccuracy: true, maximumAge: 0 });
-  keepAwake();
-};
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && $('start').disabled) keepAwake();
-});
-</script>
+<button id="calBtn" hidden>선수 맞춤</button>
+<div id="calMsg" hidden></div>
+<div id="info" hidden></div>
+<script type="module" src="app.js"></script>
 </body>
 </html>
